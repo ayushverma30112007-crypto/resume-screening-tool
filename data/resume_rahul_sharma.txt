@@ -1,0 +1,22 @@
+Rahul Sharma
+Backend Developer
+
+Summary:
+Backend developer with 3 years of experience building REST APIs in Python using Django and Flask. Comfortable working with PostgreSQL and MySQL databases, and experienced in deploying applications on AWS EC2 and S3. Familiar with Docker for containerization and Git for version control.
+
+Experience:
+Backend Developer, TechCorp Solutions (2022 - Present)
+- Built and maintained REST APIs serving over 100,000 daily requests using Django REST Framework
+- Designed PostgreSQL database schemas for a multi-tenant SaaS application
+- Set up CI/CD pipelines using GitHub Actions to automate testing and deployment
+- Containerized services using Docker and deployed them on AWS ECS
+
+Junior Python Developer, StartUp Labs (2021 - 2022)
+- Developed Flask-based microservices for internal tools
+- Wrote unit and integration tests achieving 85% code coverage
+- Collaborated with frontend team to design API contracts
+
+Skills: Python, Django, Flask, PostgreSQL, MySQL, REST APIs, Docker, AWS, Git, CI/CD
+
+Education:
+B.Tech in Computer Science, National Institute of Technology (2017 - 2021)

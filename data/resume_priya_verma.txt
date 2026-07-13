@@ -1,0 +1,17 @@
+Priya Verma
+Frontend Developer
+
+Summary:
+Frontend developer with 2 years of experience building responsive web applications using React and JavaScript. Some exposure to Node.js for building simple backend services. Familiar with basic Git workflows.
+
+Experience:
+Frontend Developer, WebWorks Inc (2022 - Present)
+- Built responsive UI components using React and Tailwind CSS
+- Integrated REST APIs into frontend applications using Axios
+- Worked with a small Node.js/Express backend for internal admin tools
+- Participated in code reviews and agile sprint planning
+
+Skills: JavaScript, React, HTML, CSS, Tailwind CSS, Node.js (basic), Git
+
+Education:
+B.Sc in Information Technology, Delhi University (2018 - 2021)
