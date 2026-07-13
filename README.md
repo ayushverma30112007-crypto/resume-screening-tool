@@ -1,93 +1,120 @@
-# 🧑‍💼 Smart Resume Screening & Candidate Ranking Tool (RAG + Groq)
+# 🧑‍💼 Smart Resume Screening & Candidate Ranking Tool
 
-An AI-powered tool that ranks candidate resumes against a job description and
-lets recruiters ask natural-language questions about any specific candidate.
+An AI-powered tool that ranks candidate resumes against a job description and lets recruiters ask natural-language questions about any specific candidate — powered by a **Retrieval-Augmented Generation (RAG)** pipeline.
 
-**How it works:** the job description and each resume are converted into
-embeddings (local, free model) → compared using cosine similarity → resumes
-are ranked by match score. For deeper questions about a specific candidate
-("Does this person have AWS experience?"), the tool retrieves the most
-relevant part of that resume and asks Groq's LLM to answer — a RAG pipeline
-applied per-candidate.
+🔗 **Live Demo:** _[https://resume-screening-tool-8fgarvsotj9vmqtku5m2zm.streamlit.app/]_
 
 ---
 
-## 1. Run it locally
+## 📌 Problem Statement
 
-```bash
-cd resume-screening-tool
-python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python -m streamlit run app.py
-```
-
-Create `.streamlit/secrets.toml` with:
-```toml
-GROQ_API_KEY = "your_key_here"
-```
-
-Get a free Groq key: https://console.groq.com/keys
-
-To try it immediately without your own data: check **"Use sample job
-description"** and **"Use 3 sample resumes"** in the app, then click **Rank
-Candidates**.
+Recruiters often receive dozens or hundreds of resumes for a single role and must manually read through each one to judge fit — a slow, inconsistent, and error-prone process. This tool automates the first pass: it semantically compares every resume to the job description, ranks candidates by relevance, and lets the recruiter instantly ask specific questions about any candidate instead of re-reading the full resume.
 
 ---
 
-## 2. Deploy for free (Streamlit Community Cloud)
+## 🧠 Why RAG for Resume Screening?
 
-1. Push this folder to a public GitHub repo (see commands below)
-2. Go to https://share.streamlit.io → New app → select your repo, branch
-   `main`, file `app.py`
-3. Under **Advanced settings → Secrets**, add:
-   ```toml
-   GROQ_API_KEY = "your_key_here"
-   ```
-4. Click **Deploy**. You'll get a public link like
-   `https://your-app-name.streamlit.app`
+Keyword-matching tools miss candidates who describe the same skill differently (e.g. "built REST APIs" vs. "developed backend services"). This tool uses **semantic embeddings** instead of keyword search, so it understands meaning, not just exact words.
 
-```bash
-git init
-git add .
-git commit -m "Resume screening tool"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/resume-screening-tool.git
-git push -u origin main
-```
+For candidate-specific questions, it uses full RAG:
+
+1. **Retrieve** — pull the most relevant part of that candidate's resume for the question asked
+2. **Augment** — pass that context to the LLM along with the recruiter's question
+3. **Generate** — the LLM answers using only that resume's actual content, so answers are accurate and specific to the candidate
 
 ---
 
-## 3. Project structure
+## ⚙️ How It Works — System Workflow
 
-```
+Job description + candidate resumes uploaded (PDF / TXT)
+        ↓
+Each document is embedded (MiniLM model) — converted into a numerical vector representing its meaning
+        ↓
+Cosine similarity is calculated between the job description and every resume
+        ↓
+Candidates are ranked by match score (0-100) — highest first
+        ↓
+Recruiter can generate an AI summary of fit, or ask a specific question about any candidate
+        ↓
+For questions: relevant chunks of that resume are retrieved (FAISS) and sent to Groq's LLM
+        ↓
+Groq LLM (Llama 3.3 70B) generates a grounded, resume-specific answer
+        ↓
+Result displayed in the Streamlit UI with score, summary, and Q&A
+
+---
+
+## 🛠️ Tech Stack
+
+| Component | Technology Used | Purpose |
+|---|---|---|
+| **Frontend / UI** | Streamlit | Job description input, resume upload, ranked results, chat |
+| **Embedding Model** | Sentence-Transformers (all-MiniLM-L6-v2) | Converts resumes and job description into comparable vectors |
+| **Similarity Ranking** | Cosine similarity (NumPy) | Scores each resume's relevance to the job description |
+| **Vector Search (per-candidate)** | FAISS | Retrieves relevant resume chunks for Q&A |
+| **LLM (Summary & Q&A)** | Groq API — Llama 3.3 70B | Generates fit summaries and answers recruiter questions |
+| **Document Parsing** | pypdf | Extracts text from PDF resumes |
+| **Language** | Python 3.x | Core implementation |
+| **Deployment** | Streamlit Community Cloud | Free public hosting |
+| **Version Control** | Git + GitHub | Source code management |
+
+---
+
+## 📂 Project Structure
+
 resume-screening-tool/
-├── app.py                          # Streamlit UI: JD input, resume upload, ranking, Q&A
-├── rag_utils.py                     # Embedding, ranking logic, per-resume RAG search
-├── requirements.txt
+├── app.py — Streamlit UI: JD input, resume upload, ranking, AI summary, Q&A
+├── rag_utils.py — Embedding, cosine-similarity ranking, per-resume RAG search
+├── requirements.txt — Python dependencies
 ├── data/
 │   ├── sample_job_description.txt
-│   ├── resume_rahul_sharma.txt      # sample: strong match
-│   ├── resume_priya_verma.txt       # sample: moderate match
-│   └── resume_ankit_joshi.txt       # sample: weak match
+│   ├── resume_rahul_sharma.txt — sample: strong match
+│   ├── resume_priya_verma.txt — sample: moderate match
+│   └── resume_ankit_joshi.txt — sample: weak match
+├── .streamlit/secrets.toml — API key (excluded from Git via .gitignore)
 ├── .gitignore
 └── README.md
-```
 
-## 4. How ranking works
+---
 
-1. The job description and each resume are embedded as whole documents using
-   `all-MiniLM-L6-v2` (a small, free, local embedding model)
-2. Cosine similarity between each resume's embedding and the job
-   description's embedding gives a **match score (0-100)**
-3. Candidates are sorted highest score first
-4. Optionally, click "Generate AI Summary" for a natural-language explanation
-   of the fit, or ask a specific question about any candidate — this uses a
-   RAG lookup restricted to that candidate's resume only
+## ✨ Key Features
 
-## 5. For your project report / viva
+- 📊 **Semantic ranking** — compares meaning, not just keywords, so relevant candidates aren't missed due to different phrasing
+- 📄 **Bulk resume upload** — rank multiple candidates against one job description at once
+- ✨ **AI-generated fit summaries** — one-click explanation of why a candidate matches (or doesn't)
+- 💬 **Per-candidate Q&A** — ask specific questions ("Does this candidate know Docker?") and get answers grounded in that resume only
+- 🎯 **Visual match scoring** — 0-100 score with Strong / Moderate / Weak match badges
+- 🌐 **Free to build, run, and deploy** — no paid infrastructure required
 
-> "A Retrieval-Augmented Generation (RAG) based resume screening tool that
-> uses Sentence-Transformer embeddings to semantically rank candidates
-> against a job description, and performs per-candidate RAG-based Q&A using
-> Groq's Llama 3.3 70B — deployed via Streamlit Community Cloud."
+
+---
+
+## ☁️ Deployment
+
+Deployed on **Streamlit Community Cloud**, which builds and hosts the app directly from this GitHub repository. The Groq API key is stored securely via Streamlit's built-in secrets manager and is never exposed in the source code.
+
+---
+
+## 📖 Real-World Use Cases
+
+- First-pass resume screening for high-volume hiring
+- Ranking internal candidates for role transfers
+- Comparing freelancer/contractor profiles against project requirements
+- Academic admissions screening against program criteria
+
+---
+
+## 🎯 Learning Outcomes (Course Project)
+
+This project demonstrates applied understanding of:
+- Semantic similarity ranking using vector embeddings
+- Retrieval-Augmented Generation (RAG) applied to structured comparison tasks, not just chat
+- Building multi-document ranking systems (as opposed to single-document Q&A)
+- Integrating third-party LLM APIs (Groq) for summarization and Q&A
+- End-to-end deployment of an AI web application
+
+---
+
+## 👤 Author : Ayush Varma
+
+Built as a course project demonstrating a RAG-based semantic ranking and Q&A system for automated resume screening.
